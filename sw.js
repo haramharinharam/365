@@ -1,4 +1,10 @@
-const C='lang365-v9';const CORE=["./","./index.html","./manifest.webmanifest","./icon-180.png","./icon-192.png","./icon-512.png"];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE).catch(()=>{})).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));return res}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
+const home=new URL('index.html',self.registration.scope).href
+const cache='study365-v4-'+self.registration.scope
+self.oninstall=e=>e.waitUntil((async()=>{const c=await caches.open(cache);await c.add(new Request(home,{cache:'reload'}));await self.skipWaiting()})())
+self.onactivate=e=>e.waitUntil(self.clients.claim())
+self.onfetch=e=>{
+ const url=new URL(e.request.url)
+ if(e.request.mode!=='navigate'||![home,self.registration.scope].includes(url.origin+url.pathname))return
+ e.respondWith((async()=>{const c=await caches.open(cache)
+ try{const r=await fetch(e.request);if(r.ok&&r.headers.get('content-type')?.includes('text/html')){await c.put(home,r.clone());return r}return await c.match(home)||r}catch{return c.match(home)}})())
+}
