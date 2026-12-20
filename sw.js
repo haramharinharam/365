@@ -1,5 +1,5 @@
 const home=new URL('index.html',self.registration.scope).href
-const cache='study365-v4-'+self.registration.scope
+const cache='study365-v5-'+self.registration.scope
 self.oninstall=e=>e.waitUntil((async()=>{const c=await caches.open(cache);await c.add(new Request(home,{cache:'reload'}));await self.skipWaiting()})())
 self.onactivate=e=>e.waitUntil(self.clients.claim())
 self.onfetch=e=>{
